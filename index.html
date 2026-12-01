@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Fima Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf3e4;
+  --ink:#3b2a2e;
+  --wax:#8c1f35;
+  --cream:#ffeede;
+  --gold:#e7b96a;
+  --rose:#e8a0a8;
+  --obsidian:#0b070d;
+  --hand:"Caveat","Segoe Script","Comic Sans MS",cursive;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"SF Mono",Menlo,Monaco,Consolas,monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background:radial-gradient(120% 70% at 50% -10%,#6e3a5a 0%,#3a1f3a 55%,#21122a 100%);
+  overflow-x:hidden;
+  overscroll-behavior-y:none;
+}
+html.locked,html.locked body{height:100%;height:100dvh;overflow:hidden}
+
+/* ---------- Conditional Audio Pill (only injected if audioPath is set) ---------- */
+.audio-pill{
+  position:fixed;
+  top:calc(var(--safe-top) + 14px);
+  right:14px;
+  z-index:75;
+  width:42px;height:42px;
+  border-radius:50%;
+  border:1px solid rgba(255,220,200,.35);
+  background:rgba(33,18,42,.68);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--cream);
+  display:grid;place-items:center;
+  cursor:pointer;
+  box-shadow:0 8px 24px #0006;
+  transition:transform .15s ease,border-color .25s ease,color .25s ease;
+}
+.audio-pill:active{transform:scale(.93)}
+.audio-pill.playing{border-color:rgba(231,185,106,.75);color:var(--gold)}
+.audio-pill svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Gate (Envelope) ---------- */
+#gate{
+  position:fixed;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  padding:24px;text-align:center;
+  background:radial-gradient(90% 60% at 50% 40%,#6e3a5a 0%,#2a1630 70%);
+  transition:opacity 1.1s ease,visibility 1.1s ease;
+}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-title{font-family:var(--hand);font-weight:700;font-size:clamp(36px,9vw,54px);color:var(--cream);line-height:1.1}
+.gate-sub{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
+.env{position:relative;width:min(84vw,340px);height:210px;border-radius:10px;background:linear-gradient(160deg,#fff2e6,#efd0b8);box-shadow:0 30px 60px #0009}
+.flap{position:absolute;top:0;left:0;width:100%;height:55%;border-radius:10px 10px 0 0;background:linear-gradient(#f7e0cb,#e6c1a3);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform 1s cubic-bezier(.6,0,.3,1);z-index:2}
+.env.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:70px;height:70px;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#d4556a,#8c1f35 65%,#5e1424);color:#ffe3c8;font-family:var(--hand);font-weight:700;font-size:34px;box-shadow:inset 0 -4px 8px #0007,0 8px 18px #0008;animation:pulse 2.2s ease-in-out infinite}
+.env.open .seal{opacity:0;transition:opacity .3s}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+
+/* ---------- Main Story Page ---------- */
+main{
+  max-width:520px;
+  margin:0 auto;
+  padding:calc(var(--safe-top) + 48px) 20px calc(var(--safe-bottom) + 92px);
+  display:flex;
+  flex-direction:column;
+  gap:72px;
+}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Living ASCII Polaroid ---------- */
+.photo-block{display:flex;flex-direction:column;align-items:center;gap:14px}
+.polaroid{
+  position:relative;
+  width:min(86vw,330px);
+  padding:14px 14px 62px;
+  background:#fffdf7;
+  box-shadow:0 24px 48px #0008;
+  transform:rotate(-2.2deg);
+  cursor:pointer;
+  transition:transform .45s ease;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.polaroid:active{transform:rotate(-1.5deg) scale(.988)}
+.tape{position:absolute;top:-12px;left:50%;width:96px;height:28px;transform:translateX(-50%) rotate(-4deg);background:rgba(232,160,168,.72);box-shadow:0 1px 2px #0003;z-index:4;pointer-events:none}
+
+.polaroid-media{
+  position:relative;
+  width:100%;
+  aspect-ratio:4/5;
+  background:var(--obsidian);
+  overflow:hidden;
+  border-radius:2px;
+}
+.polaroid-media img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .45s ease;
+  pointer-events:none;
+}
+.polaroid-media.show-photo img{opacity:1}
+#asciiCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:pan-y;
+  transition:opacity .45s ease;
+}
+.polaroid-media.show-photo #asciiCanvas{opacity:0;pointer-events:none}
+
+.expand-corner{
+  position:absolute;
+  top:8px;right:8px;
+  z-index:5;
+  width:32px;height:32px;
+  border-radius:999px;
+  border:1px solid rgba(255,238,222,.28);
+  background:rgba(11,7,13,.62);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  color:var(--cream);
+  display:grid;place-items:center;
+  cursor:pointer;
+}
+.expand-corner svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--hand);font-size:27px;color:#6b3a4b;pointer-events:none}
+
+/* Polaroid Mode Switcher */
+.mode-bar{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(24,12,32,.56);
+  border:1px solid rgba(255,220,200,.22);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.mode-pill{
+  appearance:none;
+  border:1px solid transparent;
+  background:transparent;
+  color:rgba(255,238,222,.78);
+  font-family:var(--serif);
+  font-size:15px;
+  padding:6px 13px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .25s ease,color .25s ease,border-color .25s ease;
+}
+.mode-pill.active{
+  background:rgba(231,185,106,.2);
+  border-color:rgba(231,185,106,.45);
+  color:var(--cream);
+}
+
+.tap-hint{font-family:var(--hand);font-size:22px;color:#f4c9cf;opacity:.85;text-align:center}
+.secret{max-width:320px;font-family:var(--hand);font-size:27px;line-height:1.3;color:var(--cream);text-align:center;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
+.secret.show{opacity:1;transform:none}
+
+/* ---------- Fullscreen Living Portrait Overlay ---------- */
+#fsOverlay{
+  position:fixed;inset:0;z-index:80;
+  background:radial-gradient(circle at 50% 42%,#1c1122 0%,#08050b 74%);
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+#fsOverlay.open{display:flex}
+#fsStage{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+#fsStage #asciiCanvas{touch-action:none}
+.fs-top{
+  position:fixed;
+  top:calc(var(--safe-top) + 14px);
+  left:16px;right:16px;
+  z-index:85;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.fs-title{
+  font-family:var(--hand);
+  font-size:26px;
+  color:var(--cream);
+  text-shadow:0 2px 14px #000a;
+}
+.fs-close{
+  pointer-events:auto;
+  appearance:none;
+  width:38px;height:38px;
+  border-radius:50%;
+  border:1px solid rgba(255,220,200,.32);
+  background:rgba(16,10,22,.72);
+  color:var(--cream);
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  display:grid;place-items:center;
+}
+.fs-bottom{
+  position:fixed;
+  left:0;right:0;
+  bottom:calc(var(--safe-bottom) + 20px);
+  z-index:85;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  pointer-events:none;
+}
+.fs-bottom .mode-bar{pointer-events:auto}
+.fs-hint{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(231,185,106,.68);
+}
+
+/* ---------- Handwritten Letter ---------- */
+.letter{position:relative;padding:31px 26px 28px;background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(190,120,140,.3) 31px 32px);border-radius:4px;box-shadow:0 20px 40px #0008;transform:rotate(1deg);cursor:pointer}
+.letter::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:24px;transform:translateX(-50%) rotate(3deg);background:rgba(232,160,168,.6);box-shadow:0 1px 2px #0002}
+.letter-head{font-family:var(--hand);font-weight:700;font-size:36px;line-height:32px;color:var(--wax);margin-bottom:4px}
+.letter p{margin:0 0 32px;font-size:19px;line-height:32px;color:var(--ink);min-height:32px}
+.caret::after{content:"|";margin-left:2px;color:var(--wax);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:var(--hand);font-weight:700;font-size:32px;color:var(--wax);text-align:right;opacity:0;transform:translateY(6px);transition:opacity .9s ease,transform .9s ease}
+.sign.show{opacity:1;transform:none}
+
+/* ---------- Cake & Wish ---------- */
+.wish{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.wish h2{font-family:var(--hand);font-weight:700;font-size:44px;color:var(--cream)}
+.wish .sub{font-style:italic;font-size:19px;color:#f2c9cf}
+.cake-wrap{position:relative;width:210px;height:230px;margin-top:6px}
+.cake{width:100%;height:100%;overflow:visible;cursor:pointer}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite alternate}
+.flame.out{animation:none;opacity:0;transform:scale(.2);transition:opacity .35s,transform .35s}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.9,1.08)}}
+#smokeBox{position:absolute;inset:0;pointer-events:none}
+.wisp{position:absolute;top:34px;width:12px;height:46px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0));filter:blur(2px);transform:translateX(-50%);animation:rise 2.6s ease-out both}
+@keyframes rise{from{opacity:.9;transform:translate(-50%,0) scale(.8)}to{opacity:0;transform:translate(-50%,-120px) scale(1.8)}}
+.btn{font-family:var(--serif);font-size:18px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,220,200,.45);background:rgba(255,235,220,.1);color:var(--cream);cursor:pointer;transition:transform .15s ease}
+.btn:active{transform:scale(.96)}
+.wish-msg{min-height:30px;font-family:var(--hand);font-size:28px;color:var(--cream)}
+
+/* ---------- Finale ---------- */
+.finale{text-align:center}
+.finale h1{font-family:var(--hand);font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1;color:var(--cream);text-shadow:0 4px 24px #0009}
+.finale p{margin-top:16px;font-style:italic;font-size:20px;color:#f5cfd6}
+
+/* ---------- Creator Calibration Panel (?setup=1) ---------- */
+#setupPanel{
+  position:fixed;
+  top:calc(var(--safe-top) + 12px);
+  left:50%;
+  transform:translateX(-50%);
+  width:min(94vw,520px);
+  background:rgba(16,10,22,.94);
+  border:1px solid rgba(231,185,106,.45);
+  border-radius:16px;
+  padding:14px 16px;
+  z-index:95;
+  display:none;
+  color:var(--cream);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:13px;
+  box-shadow:0 16px 40px #000a;
+}
+#setupPanel.active{display:block}
+.setup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.setup-btn{
+  appearance:none;
+  border:1px solid rgba(231,185,106,.45);
+  background:rgba(231,185,106,.16);
+  color:var(--gold);
+  font-size:12px;
+  font-weight:600;
+  padding:7px 12px;
+  border-radius:999px;
+  cursor:pointer;
+}
+.setup-btn.sec{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--cream)}
+.setup-code{
+  width:100%;margin-top:10px;padding:10px;border-radius:10px;
+  background:#07050a;border:1px solid rgba(255,255,255,.14);
+  color:#b6f0c4;font-family:var(--mono);font-size:11px;white-space:pre-wrap;
+  user-select:all;-webkit-user-select:all;
+}
+
+/* Local file:// preview helper (never shows on github.io) */
+#localHelper{
+  position:fixed;bottom:calc(var(--safe-bottom) + 18px);left:50%;transform:translateX(-50%);
+  width:min(92vw,400px);padding:14px 16px;border-radius:16px;
+  background:rgba(20,12,28,.95);border:1px solid rgba(231,185,106,.4);
+  color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:12.5px;line-height:1.45;text-align:center;z-index:96;display:none;
+}
+#localHelper.active{display:block}
+
+/* Petals canvas (above everything, ignores touch) */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.hidden-input{display:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<!-- Opening Wax-Seal Envelope -->
+<div id="gate">
+  <div class="gate-sub">for you</div>
+  <div class="gate-title" id="gateTitle"></div>
+  <div class="env" id="env">
+    <div class="flap"></div>
+    <button class="seal" id="seal" type="button" aria-label="Open letter"></button>
+  </div>
+  <div class="gate-sub" id="gateHint"></div>
+</div>
+
+<!-- Main Storybook Page -->
+<main id="mainContent">
+  <!-- Living ASCII Polaroid -->
+  <section class="photo-block reveal" id="s-photo">
+    <div class="polaroid" id="polaroid">
+      <div class="tape"></div>
+      <div class="polaroid-media" id="polaroidMedia">
+        <img id="photo" alt="">
+        <canvas id="asciiCanvas"></canvas>
+        <button class="expand-corner" id="expandBtn" type="button" aria-label="Open fullscreen portrait" title="Full screen">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="cap" id="cap"></div>
+    </div>
+
+    <div class="mode-bar" id="polaroidModes">
+      <button class="mode-pill" data-mode="name" type="button">Name Art</button>
+      <button class="mode-pill" data-mode="classic" type="button">ASCII</button>
+      <button class="mode-pill" data-mode="photo" type="button">Photo</button>
+    </div>
+
+    <div class="tap-hint" id="tapHint"></div>
+    <div class="secret" id="secret"></div>
+  </section>
+
+  <!-- Handwritten Typewriter Letter -->
+  <section class="reveal" id="s-letter">
+    <div class="letter" id="letter">
+      <div class="letter-head" id="letterHead"></div>
+      <div id="letterBody"></div>
+      <div class="sign" id="sign"></div>
+    </div>
+  </section>
+
+  <!-- Interactive Birthday Cake & Candle -->
+  <section class="wish reveal" id="s-wish">
+    <h2 id="wishTitle"></h2>
+    <p class="sub" id="wishSub"></p>
+    <div class="cake-wrap" id="cakeWrap">
+      <svg class="cake" id="cake" viewBox="0 0 200 230" role="img" aria-label="Birthday cake with a candle">
+        <ellipse cx="100" cy="222" rx="92" ry="7" fill="#b9687a"/>
+        <rect x="28" y="130" width="144" height="88" rx="14" fill="#f6c3cb"/>
+        <path d="M28 130 Q42 108 56 130 Q70 108 84 130 Q98 108 112 130 Q126 108 140 130 Q154 108 172 130 L172 146 L28 146 Z" fill="#fff4ea"/>
+        <circle cx="62" cy="168" r="3" fill="#e7b96a"/>
+        <circle cx="90" cy="184" r="3" fill="#8c1f35"/>
+        <circle cx="122" cy="170" r="3" fill="#e7b96a"/>
+        <circle cx="146" cy="188" r="3" fill="#fff4ea"/>
+        <rect x="96" y="80" width="8" height="52" rx="3" fill="#e7b96a"/>
+        <g class="flame" id="flame">
+          <path d="M100 44 C90 58 92 70 100 76 C108 70 110 58 100 44 Z" fill="#ffd27a"/>
+          <path d="M100 58 C96 66 97 72 100 74 C103 72 104 66 100 58 Z" fill="#ff8a4c"/>
+        </g>
+      </svg>
+      <div id="smokeBox"></div>
+    </div>
+    <button class="btn" id="micBtn" type="button">blow with mic</button>
+    <div class="wish-msg" id="wishMsg"></div>
+  </section>
+
+  <!-- Finale -->
+  <section class="finale reveal" id="s-finale">
+    <h1 id="finaleTitle"></h1>
+    <p id="finaleSub"></p>
+  </section>
+</main>
+
+<!-- Fullscreen Living Portrait View -->
+<div id="fsOverlay" role="dialog" aria-modal="true">
+  <div class="fs-top" id="fsTop">
+    <div class="fs-title" id="fsTitle"></div>
+    <button class="fs-close" id="fsCloseBtn" type="button" aria-label="Close fullscreen">&times;</button>
+  </div>
+  <div id="fsStage"></div>
+  <div class="fs-bottom" id="fsBottom">
+    <div class="fs-hint">Drag to ripple &amp; guide her eyes</div>
+    <div class="mode-bar" id="fsModes">
+      <button class="mode-pill" data-mode="name" type="button">Name Art</button>
+      <button class="mode-pill" data-mode="classic" type="button">Classic ASCII</button>
+    </div>
+  </div>
+</div>
+
+<!-- Creator Eye Calibration Mode (?setup=1) -->
+<aside id="setupPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <strong style="color:var(--gold);">Creator Calibration Mode</strong>
+    <span id="setupStepText" style="color:var(--rose);font-family:var(--mono);font-size:11px;">Step 1/3: Click Left Eye</span>
+  </div>
+  <div style="opacity:.78;margin-top:5px;">
+    Click: <b>1) Left Eye</b> (on screen), <b>2) Right Eye</b>, <b>3) Chin</b>. Copy &amp; paste into <code>CONFIG.calibration</code>.
+  </div>
+  <div class="setup-row">
+    <button class="setup-btn sec" id="setupPickPhotoBtn" type="button">Load Local Photo</button>
+    <button class="setup-btn sec" id="setupResetBtn" type="button">Reset</button>
+    <button class="setup-btn" id="setupCopyBtn" type="button">Copy Config</button>
+  </div>
+  <pre class="setup-code" id="setupOutput"></pre>
+</aside>
+
+<!-- Local file:// Helper (never appears on github.io) -->
+<div id="localHelper">
+  <div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Local Browser Preview</div>
+  <div>Your photo loads automatically on <b>github.io</b>. When opening via <code>file://</code> locally, select it below to preview the ASCII portrait:</div>
+  <button class="setup-btn" id="localPickBtn" type="button" style="margin-top:9px;">Select photo.jpg</button>
+</div>
+
+<input type="file" id="fileInput" class="hidden-input" accept="image/*">
+
+<script>
+/* =========================================================================
+   1. EDIT EVERYTHING HERE — ONE PLACE FOR ALL PERSONALIZATION
+   ========================================================================= */
+const CONFIG = {
+  // Her name (used in the letter, finale, AND to paint her face in Name Art mode)
+  name: "Fima",
+
+  // Put her photo in the same GitHub folder as index.html
+  photo: "photo.jpg",
+
+  // Vertical crop focus (0.20 = higher on her face, 0.50 = center).
+  // Applied identically to both the Living ASCII Portrait and Photo view.
+  photoFocusY: 0.30,
+
+  // Optional background audio file in the same folder (e.g. "song.mp3").
+  // Leave "" (empty) and NO sound button or audio UI will appear anywhere.
+  audioPath: "mujhe.mp3",
+
+  // Default Polaroid style: "name" (her name letters), "classic" (ASCII symbols), or "photo"
+  defaultMode: "name",
+
+  // Envelope Gate
+  seal: "A",
+  gateTitle: "You have a letter",
+  gateHint: "tap the seal to open",
+
+  // Polaroid & 3-Tap Secret
+  caption: "To My Ex Teammate",
+  tapHint: "(psst… drag across or tap me three times)",
+  secret: "Secret: wish you many many happy returns of the days.",
+
+  // Handwritten Letter
+  letter: [
+    "Happy birthday to a beautiful person I know",
+    "I wanted to give you something more personal than a text, so I made this little place just for you.",
+    "I hope this year brings you soft mornings, bold wins, friends who make you laugh until your stomach hurts, and days that feel like they were made just for you, because you deserve every one of them.",
+    "Thank you for being patient, kind, and endlessly you.",
+    "Now blow out the candle, make your wish"
+  ],
+  sign: "Be yourself",
+
+  // Cake & Wish
+  wishTitle: "Make a wish",
+  wishSub: "close your eyes, make a wish, then tap the flame or blow",
+  wishDone: "Wish made. I hope it's already on its way to you.",
+
+  // Finale
+  finaleSub: "Wishing you more warmth and light than any candle could hold.",
+
+  // Eye & chin coordinates (0.0 to 1.0).
+  // Open index.html?setup=1 on your PC, click Left Eye, Right Eye & Chin,
+  // and paste the copied block here so blinking & eye-tracking match your photo!
+  calibration: {
+    leftEye:  { x: 0.415, y: 0.425 },
+    rightEye: { x: 0.585, y: 0.425 },
+    chin:     { x: 0.500, y: 0.680 }
+  }
+};
+
+/* =========================================================================
+   2. ENGINE (no need to edit below)
+   ========================================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(window.location.search);
+  const IS_SETUP = params.get("setup") === "1";
+  const COLS = ["#f6c3cb", "#e7b96a", "#fff4ea", "#e8a0a8", "#ffd9a0"];
+  const PORTRAIT_RATIO = 0.8; // exact 4:5 match between Polaroid, Fullscreen & Setup
+
+  // Populate text from CONFIG
+  document.title = `Happy Birthday, ${CONFIG.name}`;
+  $("gateTitle").textContent = CONFIG.gateTitle;
+  $("seal").textContent = CONFIG.seal;
+  $("gateHint").textContent = CONFIG.gateHint;
+  $("cap").textContent = CONFIG.caption;
+  $("tapHint").textContent = CONFIG.tapHint;
+  $("secret").textContent = CONFIG.secret;
+  $("letterHead").textContent = `Dear ${CONFIG.name},`;
+  $("sign").textContent = CONFIG.sign;
+  $("wishTitle").textContent = CONFIG.wishTitle;
+  $("wishSub").textContent = CONFIG.wishSub;
+  $("finaleTitle").textContent = `Happy Birthday, ${CONFIG.name}`;
+  $("finaleSub").textContent = CONFIG.finaleSub;
+  $("fsTitle").textContent = CONFIG.name;
+
+  // Original photo element (synced crop)
+  const photoEl = $("photo");
+  photoEl.style.objectPosition = `50% ${Math.round(CONFIG.photoFocusY * 100)}%`;
+  photoEl.src = CONFIG.photo;
+
+  /* -----------------------------------------------------------------------
+     Conditional Audio (strictly omitted from DOM when CONFIG.audioPath is "")
+     ----------------------------------------------------------------------- */
+  const hasAudio = typeof CONFIG.audioPath === "string" && CONFIG.audioPath.trim().length > 0;
+  let audioEl = null;
+  let audioBtn = null;
+  let audioPlaying = false;
+
+  if (hasAudio && !IS_SETUP) {
+    audioEl = document.createElement("audio");
+    audioEl.src = CONFIG.audioPath.trim();
+    audioEl.loop = true;
+    audioEl.preload = "auto";
+    audioEl.setAttribute("playsinline", "");
+
+    audioBtn = document.createElement("button");
+    audioBtn.type = "button";
+    audioBtn.className = "audio-pill";
+    audioBtn.setAttribute("aria-label", "Toggle music");
+
+    const setAudioUI = (playing) => {
+      audioPlaying = playing;
+      audioBtn.classList.toggle("playing", playing);
+      audioBtn.innerHTML = playing
+        ? `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>`;
+    };
+    setAudioUI(false);
+
+    audioBtn.addEventListener("click", () => {
+      if (audioPlaying) {
+        audioEl.pause();
+        setAudioUI(false);
+      } else {
+        audioEl.play().then(() => setAudioUI(true)).catch(() => {});
+      }
+    });
+
+    document.body.appendChild(audioBtn);
+    audioEl._setUI = setAudioUI;
+  }
+
+  /* -----------------------------------------------------------------------
+     Petals / Confetti Canvas (#fx)
+     ----------------------------------------------------------------------- */
+  const fx = $("fx");
+  const g = fx.getContext("2d");
+  let parts = [];
+
+  function sizeFx() {
+    fx.width = innerWidth;
+    fx.height = innerHeight;
+  }
+  sizeFx();
+  addEventListener("resize", sizeFx);
+
+  function burst(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 9 - 3,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.25,
+        w: 6 + Math.random() * 6,
+        c: COLS[i % COLS.length],
+        life: 1,
+        drift: false
+      });
+    }
+  }
+
+  function frameFx() {
+    g.clearRect(0, 0, fx.width, fx.height);
+    if (!IS_SETUP && parts.length < 64 && Math.random() < 0.045) {
+      parts.push({
+        x: Math.random() * fx.width,
+        y: -14,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: 0.8 + Math.random() * 1.1,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.05,
+        w: 8,
+        c: COLS[Math.floor(Math.random() * COLS.length)],
+        life: 0.5,
+        drift: true
+      });
+    }
+    parts = parts.filter((p) => p.life > 0 && p.y < fx.height + 40);
+    for (const p of parts) {
+      if (!p.drift) { p.vy += 0.26; p.vx *= 0.985; p.life -= 0.008; }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+      g.save();
+      g.globalAlpha = Math.max(0, p.life);
+      g.translate(p.x, p.y);
+      g.rotate(p.r);
+      g.fillStyle = p.c;
+      g.beginPath();
+      g.ellipse(0, 0, p.w / 2, p.w / 3.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    requestAnimationFrame(frameFx);
+  }
+  requestAnimationFrame(frameFx);
+
+  /* -----------------------------------------------------------------------
+     Living Colored ASCII Portrait Engine
+     ----------------------------------------------------------------------- */
+  const canvas = $("asciiCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const offscreen = document.createElement("canvas");
+  const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
+  const polaroidMedia = $("polaroidMedia");
+  const fsOverlay = $("fsOverlay");
+  const fsStage = $("fsStage");
+
+  const CLASSIC_RAMP = " .·:;-=+*#%@&W";
+  const NAME_POOL = (CONFIG.name.replace(/\s+/g, "").toUpperCase() || "BIRTHDAY") + "·";
+
+  let isFullscreen = IS_SETUP;
+  let portraitVisible = true;
+  let viewMode = ["name", "classic", "photo"].includes(CONFIG.defaultMode) ? CONFIG.defaultMode : "name";
+  let asciiMode = viewMode === "classic" ? "classic" : "name";
+  let revealed = IS_SETUP;
+  let revealStart = 0;
+
+  let cw = 280, ch = 350, dpr = 1;
+  let frame = { x: 0, y: 0, w: 280, h: 350 };
+  let cols = 64, rows = 76, cellW = 4, cellH = 4.6;
+  let cells = [];
+  let loadedImg = null;
+  let usingPlaceholder = false;
+
+  const cal = {
+    leftEye:  { ...CONFIG.calibration.leftEye },
+    rightEye: { ...CONFIG.calibration.rightEye },
+    chin:     { ...CONFIG.calibration.chin }
+  };
+  let setupClicks = [];
+
+  let gaze = { x: 0, y: 0, tx: 0, ty: 0 };
+  let pointerDown = false;
+  let lastPointerTime = 0;
+  let nextIdleGazeTime = 0;
+  const ripples = [];
+
+  let blink = {
+    amount: 0,
+    state: "open",
+    timer: 0,
+    nextAt: performance.now() + 2400,
+    doubleQueued: false
+  };
+
+  function syncModeButtons() {
+    polaroidMedia.classList.toggle("show-photo", !isFullscreen && viewMode === "photo");
+    document.querySelectorAll("#polaroidModes .mode-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === viewMode);
+    });
+    document.querySelectorAll("#fsModes .mode-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === asciiMode);
+    });
+  }
+
+  document.querySelectorAll("#polaroidModes .mode-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      viewMode = btn.dataset.mode;
+      if (viewMode === "name" || viewMode === "classic") asciiMode = viewMode;
+      syncModeButtons();
+    });
+  });
+
+  document.querySelectorAll("#fsModes .mode-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      asciiMode = btn.dataset.mode;
+      if (viewMode !== "photo") viewMode = asciiMode;
+      syncModeButtons();
+    });
+  });
+
+  function createFallbackPortrait() {
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 600;
+    const f = c.getContext("2d");
+    f.fillStyle = "#0b070d";
+    f.fillRect(0, 0, 480, 600);
+    const glow = f.createRadialGradient(240, 260, 30, 240, 280, 230);
+    glow.addColorStop(0, "#ffd8b2");
+    glow.addColorStop(0.55, "#b96e62");
+    glow.addColorStop(1, "#0b070d");
+    f.fillStyle = glow;
+    f.beginPath();
+    f.ellipse(240, 255, 118, 150, 0, 0, Math.PI * 2);
+    f.fill();
+    [200, 280].forEach((ex) => {
+      f.fillStyle = "#fff5eb";
+      f.beginPath();
+      f.ellipse(ex, 255, 22, 11, 0, 0, Math.PI * 2);
+      f.fill();
+      f.fillStyle = "#2b1915";
+      f.beginPath();
+      f.arc(ex, 255, 8.5, 0, Math.PI * 2);
+      f.fill();
+    });
+    f.strokeStyle = "#944643";
+    f.lineWidth = 7;
+    f.lineCap = "round";
+    f.beginPath();
+    f.arc(240, 315, 36, 0.22 * Math.PI, 0.78 * Math.PI);
+    f.stroke();
+    return c;
+  }
+
+  function buildGridFromImage(source) {
+    if (!source || frame.w < 40 || frame.h < 40) return;
+    if (isFullscreen) {
+      cols = innerWidth < 640
+        ? Math.round(Math.min(82, Math.max(64, frame.w / 4.8)))
+        : Math.round(Math.min(108, Math.max(82, frame.w / 5.4)));
+    } else {
+      cols = Math.round(Math.min(66, Math.max(52, frame.w / 4.8)));
+    }
+    cellW = frame.w / cols;
+    cellH = cellW * 1.18;
+    rows = Math.max(36, Math.round(frame.h / cellH));
+    cellH = frame.h / rows;
+
+    offscreen.width = cols;
+    offscreen.height = rows;
+
+    const srcW = source.naturalWidth || source.width;
+    const srcH = source.naturalHeight || source.height;
+    const srcRatio = srcW / srcH;
+
+    let sx = 0, sy = 0, sw = srcW, sh = srcH;
+    if (srcRatio > PORTRAIT_RATIO) {
+      sw = srcH * PORTRAIT_RATIO;
+      sx = (srcW - sw) * 0.5;
+    } else {
+      sh = srcW / PORTRAIT_RATIO;
+      sy = Math.max(0, Math.min(srcH - sh, (srcH - sh) * CONFIG.photoFocusY));
+    }
+
+    offCtx.clearRect(0, 0, cols, rows);
+    offCtx.drawImage(source, sx, sy, sw, sh, 0, 0, cols, rows);
+
+    let imgData;
+    try {
+      imgData = offCtx.getImageData(0, 0, cols, rows).data;
+      $("localHelper").classList.remove("active");
+    } catch (err) {
+      if (location.protocol === "file:") $("localHelper").classList.add("active");
+      const fb = createFallbackPortrait();
+      usingPlaceholder = true;
+      offCtx.drawImage(fb, 0, 0, fb.width, fb.height, 0, 0, cols, rows);
+      imgData = offCtx.getImageData(0, 0, cols, rows).data;
+    }
+
+    cells = new Array(cols * rows);
+    let nameIdx = 0;
+
+    for (let r = 0; r < rows; r++) {
+      const ny = r / (rows - 1);
+      for (let c = 0; c < cols; c++) {
+        const nx = c / (cols - 1);
+        const idx = (r * cols + c) * 4;
+        let rr = imgData[idx];
+        let gg = imgData[idx + 1];
+        let bb = imgData[idx + 2];
+
+        // Edge softening (gentle inside polaroid, deeper vignette in fullscreen)
+        const vx = (nx - 0.5) * 2.02;
+        const vy = (ny - 0.5) * 1.98;
+        const dist = Math.hypot(vx, vy);
+        const vigStart = isFullscreen ? 0.64 : 0.84;
+        const vig = Math.max(0, Math.min(1, 1 - Math.pow(Math.max(0, dist - vigStart) / (isFullscreen ? 0.44 : 0.42), 1.8)));
+
+        const rawLum = (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;
+        const lum = Math.min(1, Math.pow(rawLum, 0.9) * 1.1) * (0.2 + 0.8 * vig);
+
+        const boost = 1.14;
+        rr = Math.min(255, Math.round(rr * boost * (0.48 + 0.52 * vig)));
+        gg = Math.min(255, Math.round(gg * boost * (0.48 + 0.52 * vig)));
+        bb = Math.min(255, Math.round(bb * boost * (0.48 + 0.52 * vig)));
+
+        const rampIdx = Math.min(CLASSIC_RAMP.length - 1, Math.floor(lum * (CLASSIC_RAMP.length - 1)));
+        const cx = frame.x + (c + 0.5) * cellW;
+        const cy = frame.y + (r + 0.5) * cellH;
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 90 + Math.random() * Math.max(frame.w, frame.h) * 0.55;
+
+        cells[r * cols + c] = {
+          c, r, nx, ny,
+          x: cx, y: cy,
+          sx: cx + Math.cos(ang) * rad,
+          sy: cy + Math.sin(ang) * rad,
+          delay: Math.hypot(nx - 0.5, ny - 0.45) * 0.45 + Math.random() * 0.3,
+          rr, gg, bb, lum,
+          color: `rgb(${rr},${gg},${bb})`,
+          classicChar: CLASSIC_RAMP[rampIdx],
+          nameChar: NAME_POOL[nameIdx++ % NAME_POOL.length]
+        };
+      }
+    }
+  }
+
+  function resizePortrait() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    cw = Math.max(120, Math.round(rect.width));
+    ch = Math.max(150, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.floor(cw * dpr);
+    canvas.height = Math.floor(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (isFullscreen) {
+      const topPad = IS_SETUP ? 156 : 74;
+      const botPad = IS_SETUP ? 24 : 98;
+      const availW = Math.max(220, cw - 20);
+      const availH = Math.max(260, ch - topPad - botPad);
+      let fw = availW;
+      let fh = fw / PORTRAIT_RATIO;
+      if (fh > availH) {
+        fh = availH;
+        fw = fh * PORTRAIT_RATIO;
+      }
+      frame = { x: (cw - fw) * 0.5, y: topPad + (availH - fh) * 0.45, w: fw, h: fh };
+    } else {
+      frame = { x: 0, y: 0, w: cw, h: ch };
+    }
+
+    if (loadedImg) buildGridFromImage(loadedImg);
+  }
+
+  function loadPhoto(src) {
+    photoEl.src = src;
+    const img = new Image();
+    if (!src.startsWith("data:") && location.protocol !== "file:") {
+      img.crossOrigin = "anonymous";
+    }
+    img.onload = () => {
+      usingPlaceholder = false;
+      loadedImg = img;
+      buildGridFromImage(img);
+    };
+    img.onerror = () => {
+      usingPlaceholder = true;
+      loadedImg = createFallbackPortrait();
+      buildGridFromImage(loadedImg);
+      if (location.protocol === "file:") $("localHelper").classList.add("active");
+    };
+    img.src = src;
+  }
+
+  // Open / Close Fullscreen Portrait
+  function openFullscreen() {
+    if (isFullscreen) return;
+    isFullscreen = true;
+    fsOverlay.classList.add("open");
+    fsStage.appendChild(canvas);
+    document.documentElement.classList.add("locked");
+    syncModeButtons();
+    requestAnimationFrame(resizePortrait);
+  }
+
+  function closeFullscreen() {
+    if (!isFullscreen || IS_SETUP) return;
+    isFullscreen = false;
+    polaroidMedia.insertBefore(canvas, $("expandBtn"));
+    fsOverlay.classList.remove("open");
+    document.documentElement.classList.remove("locked");
+    syncModeButtons();
+    requestAnimationFrame(resizePortrait);
+  }
+
+  $("expandBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    openFullscreen();
+  });
+  $("fsCloseBtn").addEventListener("click", closeFullscreen);
+
+  // Local File Picker (for ?setup=1 or file:// testing)
+  const fileInput = $("fileInput");
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => loadPhoto(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+  $("localPickBtn").addEventListener("click", () => fileInput.click());
+  $("setupPickPhotoBtn").addEventListener("click", () => fileInput.click());
+
+  // Creator Setup Mode (?setup=1)
+  function updateSetupUI() {
+    if (!IS_SETUP) return;
+    const labels = ["Step 1/3: Click Left Eye", "Step 2/3: Click Right Eye", "Step 3/3: Click Chin", "Calibrated! Copy below"];
+    $("setupStepText").textContent = labels[Math.min(setupClicks.length, 3)];
+    $("setupOutput").textContent =
+`calibration: {
+  leftEye:  { x: ${cal.leftEye.x.toFixed(3)}, y: ${cal.leftEye.y.toFixed(3)} },
+  rightEye: { x: ${cal.rightEye.x.toFixed(3)}, y: ${cal.rightEye.y.toFixed(3)} },
+  chin:     { x: ${cal.chin.x.toFixed(3)}, y: ${cal.chin.y.toFixed(3)} }
+}`;
+  }
+
+  $("setupResetBtn").addEventListener("click", () => {
+    setupClicks = [];
+    updateSetupUI();
+  });
+
+  $("setupCopyBtn").addEventListener("click", () => {
+    const text = $("setupOutput").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        $("setupCopyBtn").textContent = "Copied!";
+        setTimeout(() => ($("setupCopyBtn").textContent = "Copy Config"), 1600);
+      });
+    }
+  });
+
+  if (IS_SETUP) {
+    $("gate").classList.add("gone");
+    $("mainContent").style.display = "none";
+    $("fsTop").style.display = "none";
+    $("fsBottom").style.display = "none";
+    $("setupPanel").classList.add("active");
+    fsOverlay.classList.add("open");
+    fsStage.appendChild(canvas);
+    document.documentElement.classList.add("locked");
+    updateSetupUI();
+  }
+
+  // Gaze, Ripple & Setup Clicks
+  function updateGaze(clientX, clientY, emitRipple) {
+    const rect = canvas.getBoundingClientRect();
+    const lx = clientX - rect.left;
+    const ly = clientY - rect.top;
+    const midEyeX = frame.x + ((cal.leftEye.x + cal.rightEye.x) * 0.5) * frame.w;
+    const midEyeY = frame.y + ((cal.leftEye.y + cal.rightEye.y) * 0.5) * frame.h;
+    gaze.tx = Math.max(-1, Math.min(1, (lx - midEyeX) / (frame.w * 0.42)));
+    gaze.ty = Math.max(-1, Math.min(1, (ly - midEyeY) / (frame.h * 0.35)));
+    lastPointerTime = performance.now();
+
+    if (emitRipple && ripples.length < 10) {
+      ripples.push({ x: lx, y: ly, born: performance.now() });
+    }
+  }
+
+  let downX = 0, downY = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+    if (IS_SETUP && setupClicks.length < 3) {
+      const rect = canvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left - frame.x) / frame.w;
+      const ny = (e.clientY - rect.top - frame.y) / frame.h;
+      if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) {
+        setupClicks.push({ x: nx, y: ny });
+        if (setupClicks.length === 1) cal.leftEye = { x: nx, y: ny };
+        if (setupClicks.length === 2) cal.rightEye = { x: nx, y: ny };
+        if (setupClicks.length === 3) cal.chin = { x: nx, y: ny };
+        updateSetupUI();
+      }
+      return;
+    }
+    pointerDown = true;
+    updateGaze(e.clientX, e.clientY, true);
+  });
+
+  let lastMoveRipple = 0;
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" || pointerDown) {
+      const now = performance.now();
+      const shouldRipple = pointerDown && (now - lastMoveRipple > 110);
+      if (shouldRipple) lastMoveRipple = now;
+      updateGaze(e.clientX, e.clientY, shouldRipple);
+    }
+  });
+  window.addEventListener("pointerup", () => { pointerDown = false; });
+  window.addEventListener("pointercancel", () => { pointerDown = false; });
+
+  // Blink state machine
+  function updateBlink(now, dt) {
+    if (blink.state === "open") {
+      blink.amount = 0;
+      if (now >= blink.nextAt) { blink.state = "closing"; blink.timer = 0; }
+    } else if (blink.state === "closing") {
+      blink.timer += dt;
+      blink.amount = Math.min(1, blink.timer / 75);
+      if (blink.amount >= 1) { blink.state = "hold"; blink.timer = 0; }
+    } else if (blink.state === "hold") {
+      blink.timer += dt;
+      blink.amount = 1;
+      if (blink.timer >= 38) { blink.state = "opening"; blink.timer = 0; }
+    } else if (blink.state === "opening") {
+      blink.timer += dt;
+      blink.amount = Math.max(0, 1 - blink.timer / 135);
+      if (blink.amount <= 0) {
+        blink.state = "open";
+        if (!blink.doubleQueued && Math.random() < 0.2) {
+          blink.doubleQueued = true;
+          blink.nextAt = now + 150;
+        } else {
+          blink.doubleQueued = false;
+          blink.nextAt = now + 2600 + Math.random() * 3200;
+        }
+      }
+    }
+  }
+
+  // Main Portrait Render Loop (pauses automatically when scrolled out of sight)
+  let lastRender = performance.now();
+  function renderPortrait(now) {
+    requestAnimationFrame(renderPortrait);
+    const dt = Math.min(40, now - lastRender);
+    lastRender = now;
+
+    if (!revealed || cells.length === 0) return;
+    if (!isFullscreen && (!portraitVisible || viewMode === "photo")) return;
+
+    ctx.fillStyle = "#0b070d";
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Organic idle gaze when user isn't dragging
+    if (!pointerDown && now - lastPointerTime > 2400 && now > nextIdleGazeTime) {
+      const lookDirect = Math.random() < 0.58;
+      gaze.tx = lookDirect ? (Math.random() - 0.5) * 0.16 : (Math.random() - 0.5) * 1.1;
+      gaze.ty = lookDirect ? (Math.random() - 0.5) * 0.12 : (Math.random() - 0.5) * 0.65;
+      nextIdleGazeTime = now + 1700 + Math.random() * 2200;
+    }
+    gaze.x += (gaze.tx - gaze.x) * 0.09;
+    gaze.y += (gaze.ty - gaze.y) * 0.09;
+
+    updateBlink(now, dt);
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      if (now - ripples[i].born > 1200) ripples.splice(i, 1);
+    }
+
+    // Faint underlay in ?setup=1 so clicking eyes/chin is accurate
+    if (loadedImg && !usingPlaceholder) {
+      ctx.save();
+      ctx.globalAlpha = IS_SETUP ? 0.36 : 0.28;
+      const srcW = loadedImg.naturalWidth || loadedImg.width;
+      const srcH = loadedImg.naturalHeight || loadedImg.height;
+      const srcRatio = srcW / srcH;
+      let sx = 0, sy = 0, sw = srcW, sh = srcH;
+      if (srcRatio > PORTRAIT_RATIO) {
+        sw = srcH * PORTRAIT_RATIO;
+        sx = (srcW - sw) * 0.5;
+      } else {
+        sh = srcW / PORTRAIT_RATIO;
+        sy = Math.max(0, Math.min(srcH - sh, (srcH - sh) * CONFIG.photoFocusY));
+      }
+      ctx.drawImage(loadedImg, sx, sy, sw, sh, frame.x, frame.y, frame.w, frame.h);
+      ctx.restore();
+    }
+
+    const eyeDx = cal.rightEye.x - cal.leftEye.x;
+    const eyeDy = cal.rightEye.y - cal.leftEye.y;
+    const eyeDist = Math.max(0.08, Math.hypot(eyeDx, eyeDy));
+    const eyeRx = eyeDist * 0.255;
+    const eyeRy = eyeDist * 0.145;
+    const eyeAngle = Math.atan2(eyeDy, eyeDx);
+    const cosA = Math.cos(-eyeAngle);
+    const sinA = Math.sin(-eyeAngle);
+    const eyeMidY = (cal.leftEye.y + cal.rightEye.y) * 0.5;
+
+    const breath = Math.sin(now * 0.0015);
+    const revealElapsed = IS_SETUP ? 5 : (now - revealStart) * 0.001;
+
+    const fontSize = Math.max(5, cellH * 0.85);
+ctx.font = `400 ${fontSize.toFixed(1)}px "SF Mono",Menlo,Consolas,monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const maxShiftCols = Math.max(1, eyeRx * cols * 0.36);
+    const maxShiftRows = Math.max(0.7, eyeRy * rows * 0.42);
+    const isNameMode = asciiMode === "name";
+    const breathScale = isFullscreen ? 1 : 0.72;
+
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+if (cell.lum < 0.16) continue;
+      let px = cell.x;
+      let py = cell.y;
+      let alphaMul = 1;
+
+      if (revealElapsed < 2.1) {
+        const localT = Math.max(0, Math.min(1, (revealElapsed - cell.delay) / 1.05));
+        const ease = 1 - Math.pow(1 - localT, 3);
+        px = cell.sx + (cell.x - cell.sx) * ease;
+        py = cell.sy + (cell.y - cell.sy) * ease;
+        alphaMul = Math.min(1, localT * 1.4);
+        if (alphaMul <= 0.02) continue;
+      }
+
+      const chestWeight = Math.max(0, Math.min(1, (cell.ny - eyeMidY) / Math.max(0.15, 1 - eyeMidY)));
+      py += breath * (0.4 + chestWeight * 1.7) * breathScale;
+      px += (cell.nx - 0.5) * breath * chestWeight * 2.6 * breathScale;
+
+      let sampleCell = cell;
+      let overrideChar = null;
+      let overrideColor = null;
+
+      for (let e = 0; e < 2; e++) {
+        const eye = e === 0 ? cal.leftEye : cal.rightEye;
+        const dx = cell.nx - eye.x;
+        const dy = cell.ny - eye.y;
+        if (Math.abs(dx) > eyeRx * 1.35 || Math.abs(dy) > eyeRy * 1.8) continue;
+
+        const rx = (dx * cosA - dy * sinA) / eyeRx;
+        const ry = (dx * sinA + dy * cosA) / eyeRy;
+        const distSq = rx * rx + ry * ry;
+
+        if (distSq <= 1.0) {
+          const falloff = 1 - distSq;
+          if (blink.amount > 0.04) {
+            const lidY = -1.05 + blink.amount * 2.02;
+            if (ry < lidY - 0.24) {
+              const skinRow = Math.max(0, cell.r - Math.round(eyeRy * rows * 1.45));
+              const skinCell = cells[skinRow * cols + cell.c];
+              if (skinCell) {
+                overrideColor = `rgb(${Math.round(skinCell.rr * 0.78)},${Math.round(skinCell.gg * 0.75)},${Math.round(skinCell.bb * 0.74)})`;
+                overrideChar = "·";
+              }
+            } else if (Math.abs(ry - lidY) <= 0.28) {
+              overrideColor = "rgba(38,26,24,0.95)";
+              overrideChar = "—";
+            }
+          }
+
+          if (!overrideChar && falloff > 0.12) {
+            const sc = Math.max(0, Math.min(cols - 1, Math.round(cell.c - gaze.x * maxShiftCols * falloff)));
+            const sr = Math.max(0, Math.min(rows - 1, Math.round(cell.r - gaze.y * maxShiftRows * falloff)));
+            sampleCell = cells[sr * cols + sc] || cell;
+          }
+          break;
+        }
+      }
+
+      let shimmer = 0;
+      for (let k = 0; k < ripples.length; k++) {
+        const rp = ripples[k];
+        const age = (now - rp.born) * 0.001;
+        const radius = age * 190;
+        const dx = px - rp.x;
+        const dy = py - rp.y;
+        const d = Math.hypot(dx, dy);
+        const band = Math.abs(d - radius);
+        if (band < 32 && d > 1) {
+          const force = (1 - band / 32) * Math.max(0, 1 - age / 1.2);
+          px += (dx / d) * force * 5.5;
+          py += (dy / d) * force * 5.5;
+          shimmer = Math.max(shimmer, force);
+        }
+      }
+
+      const chOut = overrideChar || (isNameMode ? cell.nameChar : sampleCell.classicChar);
+      if (overrideColor) {
+        ctx.fillStyle = overrideColor;
+      } else if (shimmer > 0.22) {
+        const m = shimmer * 0.55;
+        const rM = Math.min(255, Math.round(sampleCell.rr + (231 - sampleCell.rr) * m));
+        const gM = Math.min(255, Math.round(sampleCell.gg + (185 - sampleCell.gg) * m));
+        const bM = Math.min(255, Math.round(sampleCell.bb + (106 - sampleCell.bb) * m));
+        ctx.fillStyle = alphaMul < 0.99 ? `rgba(${rM},${gM},${bM},${alphaMul.toFixed(2)})` : `rgb(${rM},${gM},${bM})`;
+      } else if (alphaMul < 0.99) {
+        ctx.fillStyle = `rgba(${sampleCell.rr},${sampleCell.gg},${sampleCell.bb},${alphaMul.toFixed(2)})`;
+      } else {
+        ctx.fillStyle = sampleCell.color;
+      }
+
+      ctx.fillText(chOut, px, py);
+    }
+
+    if (IS_SETUP) {
+      const drawMark = (pt, label, color) => {
+        const mx = frame.x + pt.x * frame.w;
+        const my = frame.y + pt.y * frame.h;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(mx, my, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = "600 11px Menlo,monospace";
+        ctx.fillText(label, mx, my - 15);
+      };
+      drawMark(cal.leftEye, "L-EYE", "#e7b96a");
+      drawMark(cal.rightEye, "R-EYE", "#e7b96a");
+      drawMark(cal.chin, "CHIN", "#e8a0a8");
+    }
+  }
+
+  /* -----------------------------------------------------------------------
+     Envelope Gate, Scroll Reveals, Typewriter Letter, 3-Tap Secret & Cake
+     ----------------------------------------------------------------------- */
+  if (!IS_SETUP) {
+    document.documentElement.classList.add("locked");
+  }
+
+  const gate = $("gate");
+  const env = $("env");
+
+  $("seal").addEventListener("click", () => {
+    if (env.classList.contains("open")) return;
+    env.classList.add("open");
+    burst(innerWidth / 2, innerHeight * 0.45, 80);
+
+    // Unlock optional music on iOS user tap
+    if (hasAudio && audioEl) {
+      audioEl.play().then(() => audioEl._setUI(true)).catch(() => {});
+    }
+
+    setTimeout(() => {
+      gate.classList.add("gone");
+      document.documentElement.classList.remove("locked");
+      revealed = true;
+      revealStart = performance.now();
+      resizePortrait();
+      startReveals();
+    }, 950);
+  });
+
+  // Scroll reveals & viewport visibility observer for portrait performance
+  let letterStarted = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+      if (e.target.id === "s-letter" && !letterStarted) {
+        letterStarted = true;
+        writeLetter();
+      }
+    });
+  }, { threshold: 0.18 });
+
+  const portraitVisObserver = new IntersectionObserver((entries) => {
+    portraitVisible = entries[0].isIntersecting;
+  }, { threshold: 0.02 });
+  portraitVisObserver.observe($("s-photo"));
+
+  function startReveals() {
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  }
+
+  // Typewriter Letter (tap anywhere on the paper to finish immediately)
+  let skipType = false;
+  function typeInto(el, text) {
+    return new Promise((resolve) => {
+      let i = 0;
+      el.classList.add("caret");
+      const timer = setInterval(() => {
+        i += skipType ? text.length : 2;
+        el.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          clearInterval(timer);
+          el.classList.remove("caret");
+          resolve();
+        }
+      }, 26);
+    });
+  }
+
+  async function writeLetter() {
+    const body = $("letterBody");
+    for (const para of CONFIG.letter) {
+      const p = document.createElement("p");
+      body.appendChild(p);
+      await typeInto(p, para);
+    }
+    $("sign").classList.add("show");
+  }
+  $("letter").addEventListener("click", () => { skipType = true; });
+
+  // Polaroid 3-Tap Secret (ignores drags so touching eyes/ripples doesn't misfire)
+  let taps = 0;
+  $("polaroid").addEventListener("click", (e) => {
+    if (e.target.closest("#expandBtn")) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 14) return;
+    taps++;
+    burst(e.clientX, e.clientY, 10);
+    if (taps === 3) {
+      $("secret").classList.add("show");
+      $("tapHint").style.visibility = "hidden";
+      burst(innerWidth / 2, e.clientY - 70, 60);
+    }
+  });
+
+  // Birthday Cake Candle (tap or blow into mic)
+  let lit = true;
+  let micStream = null;
+  let micCtx = null;
+
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (micCtx) {
+      micCtx.close().catch(() => {});
+      micCtx = null;
+    }
+  }
+
+  function blowOut() {
+    if (!lit) return;
+    lit = false;
+    $("flame").classList.add("out");
+    stopMic();
+
+    const box = $("smokeBox");
+    for (let i = 0; i < 6; i++) {
+      const w = document.createElement("span");
+      w.className = "wisp";
+      w.style.left = `${42 + Math.random() * 16}%`;
+      w.style.animationDelay = `${i * 0.18}s`;
+      box.appendChild(w);
+    }
+
+    const r = $("cakeWrap").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.15, 120);
+    $("wishMsg").textContent = CONFIG.wishDone;
+    $("micBtn").style.display = "none";
+  }
+
+  $("cake").addEventListener("click", blowOut);
+
+  $("micBtn").addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $("micBtn").textContent = "tap the candle instead";
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const analyser = micCtx.createAnalyser();
+      analyser.fftSize = 256;
+      micCtx.createMediaStreamSource(micStream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let loud = 0;
+      $("micBtn").textContent = "now blow gently…";
+
+      const check = () => {
+        if (!lit || !micCtx) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 2; i < 40; i++) sum += data[i];
+        if (sum / 38 > 56) {
+          loud++;
+          if (loud > 5) { blowOut(); return; }
+        } else {
+          loud = Math.max(0, loud - 1);
+        }
+        requestAnimationFrame(check);
+      };
+      check();
+    } catch (err) {
+      stopMic();
+      $("micBtn").textContent = "mic not allowed, tap the candle";
+    }
+  });
+
+  // Debounced Resize (prevents iOS Safari address-bar jitter)
+  let resizeTimer = null;
+  let lastW = innerWidth;
+  addEventListener("resize", () => {
+    if (!isFullscreen && Math.abs(innerWidth - lastW) < 8) return;
+    lastW = innerWidth;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizePortrait, 120);
+  });
+
+  // Boot
+  syncModeButtons();
+  resizePortrait();
+  loadPhoto(CONFIG.photo);
+  requestAnimationFrame(renderPortrait);
+})();
+</script>
+</body>
+</html>
