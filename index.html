@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Fima Birthday</title>
+<script>
+const CONFIG = {
+  name: "Fima",
+  photo: "photo.jpg",
+  photoFocusY: 0.30,
+  lotusHoldMs: 500,
+  morphDurationMs: 2800,
+  portraitHoldMs: 4000,
+  photoFadeMs: 1200,
+  audioPath: "audio.mp3",
+  seal: "A",
+  gateTitle: "You have a letter",
+  gateHint: "tap the seal to open",
+  caption: "To My Former Teammate",
+  tapHint: "(scroll down)",
+  secret: "Secret: wish you many many happy returns of the days.",
+  letter: [
+    "Happy birthday to a beautiful person I know",
+    "I wanted to give you something more personal than a text, so I made this little place just for you.",
+    "I hope this birthday brings you soft mornings, bold wins, friends who make you laugh until your stomach hurts, and days that feel like they were made just for you, because you deserve every one of them.",
+
+    "Now blow out the candle, make your wish"
+  ],
+  sign: "Khaled",
+  wishTitle: "Make a wish",
+  wishSub: "close your eyes, make a wish, then tap the flame or blow",
+  wishDone: "Wish made. I hope it's already on its way to you.",
+  finaleSub: "Wishing you more warmth and light than any candle could hold."
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf3e4;
+  --ink:#3b2a2e;
+  --wax:#8c1f35;
+  --cream:#ffeede;
+  --gold:#e7b96a;
+  --rose:#e8a0a8;
+  --obsidian:#08050b;
+  --hand:"Caveat","Segoe Script","Comic Sans MS",cursive;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --mono:"SF Mono",Menlo,Monaco,Consolas,monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background:radial-gradient(120% 70% at 50% -10%,#6e3a5a 0%,#3a1f3a 55%,#21122a 100%);
+  overflow-x:hidden;
+  overscroll-behavior-y:none;
+}
+html.locked,html.locked body{height:100%;height:100dvh;overflow:hidden}
+.audio-pill{
+  position:fixed;
+  top:calc(var(--safe-top) + 14px);
+  right:14px;
+  z-index:75;
+  width:42px;height:42px;
+  border-radius:50%;
+  border:1px solid rgba(255,220,200,.35);
+  background:rgba(33,18,42,.68);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--cream);
+  display:grid;place-items:center;
+  cursor:pointer;
+  box-shadow:0 8px 24px #0006;
+  transition:transform .15s ease,border-color .25s ease,color .25s ease;
+}
+.audio-pill:active{transform:scale(.93)}
+.audio-pill.playing{border-color:rgba(231,185,106,.75);color:var(--gold)}
+.audio-pill svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#gate{
+  position:fixed;inset:0;z-index:50;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  padding:24px;text-align:center;
+  background:radial-gradient(90% 60% at 50% 40%,#6e3a5a 0%,#2a1630 70%);
+  transition:opacity 1.1s ease,visibility 1.1s ease;
+}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-title{font-family:var(--hand);font-weight:700;font-size:clamp(36px,9vw,54px);color:var(--cream);line-height:1.1}
+.gate-sub{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);opacity:.85}
+.env{position:relative;width:min(84vw,340px);height:210px;border-radius:10px;background:linear-gradient(160deg,#fff2e6,#efd0b8);box-shadow:0 30px 60px #0009}
+.flap{position:absolute;top:0;left:0;width:100%;height:55%;border-radius:10px 10px 0 0;background:linear-gradient(#f7e0cb,#e6c1a3);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform 1s cubic-bezier(.6,0,.3,1);z-index:2}
+.env.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:70px;height:70px;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#d4556a,#8c1f35 65%,#5e1424);color:#ffe3c8;font-family:var(--hand);font-weight:700;font-size:34px;box-shadow:inset 0 -4px 8px #0007,0 8px 18px #0008;animation:pulse 2.2s ease-in-out infinite}
+.env.open .seal{opacity:0;transition:opacity .3s}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+main{
+  max-width:520px;
+  margin:0 auto;
+  padding:calc(var(--safe-top) + 48px) 20px calc(var(--safe-bottom) + 92px);
+  display:flex;
+  flex-direction:column;
+  gap:72px;
+}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s ease}
+.reveal.in{opacity:1;transform:none}
+.photo-block{display:flex;flex-direction:column;align-items:center;gap:14px}
+.polaroid{
+  position:relative;
+  width:min(86vw,330px);
+  padding:14px 14px 62px;
+  background:#fffdf7;
+  box-shadow:0 24px 48px #0008;
+  transform:rotate(-2.2deg);
+  cursor:pointer;
+  transition:transform .45s ease;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.polaroid:active{transform:rotate(-1.5deg) scale(.988)}
+.tape{position:absolute;top:-12px;left:50%;width:96px;height:28px;transform:translateX(-50%) rotate(-4deg);background:rgba(232,160,168,.72);box-shadow:0 1px 2px #0003;z-index:4;pointer-events:none}
+.polaroid-media{
+  position:relative;
+  width:100%;
+  aspect-ratio:4/5;
+  background:var(--obsidian);
+  overflow:hidden;
+  border-radius:2px;
+}
+#particleCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  z-index:1;
+  touch-action:pan-y;
+}
+.polaroid-media img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  z-index:2;
+  pointer-events:none;
+}
+.polaroid-media.show-photo img{opacity:1}
+.polaroid-media.show-photo #particleCanvas{opacity:0;pointer-events:none}
+.cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--hand);font-size:27px;color:#6b3a4b;pointer-events:none}
+.tap-hint{font-family:var(--hand);font-size:22px;color:#f4c9cf;opacity:.85;text-align:center}
+.secret{max-width:320px;font-family:var(--hand);font-size:27px;line-height:1.3;color:var(--cream);text-align:center;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
+.secret.show{opacity:1;transform:none}
+.letter{position:relative;padding:31px 26px 28px;background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(190,120,140,.3) 31px 32px);border-radius:4px;box-shadow:0 20px 40px #0008;transform:rotate(1deg);cursor:pointer}
+.letter::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:24px;transform:translateX(-50%) rotate(3deg);background:rgba(232,160,168,.6);box-shadow:0 1px 2px #0002}
+.letter-head{font-family:var(--hand);font-weight:700;font-size:36px;line-height:32px;color:var(--wax);margin-bottom:4px}
+.letter p{margin:0 0 32px;font-size:19px;line-height:32px;color:var(--ink);min-height:32px}
+.caret::after{content:"|";margin-left:2px;color:var(--wax);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sign{font-family:var(--hand);font-weight:700;font-size:32px;color:var(--wax);text-align:right;opacity:0;transform:translateY(6px);transition:opacity .9s ease,transform .9s ease}
+.sign.show{opacity:1;transform:none}
+.wish{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.wish h2{font-family:var(--hand);font-weight:700;font-size:44px;color:var(--cream)}
+.wish .sub{font-style:italic;font-size:19px;color:#f2c9cf}
+.cake-wrap{position:relative;width:210px;height:230px;margin-top:6px}
+.cake{width:100%;height:100%;overflow:visible;cursor:pointer}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite alternate}
+.flame.out{animation:none;opacity:0;transform:scale(.2);transition:opacity .35s,transform .35s}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.9,1.08)}}
+#smokeBox{position:absolute;inset:0;pointer-events:none}
+.wisp{position:absolute;top:34px;width:12px;height:46px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0));filter:blur(2px);transform:translateX(-50%);animation:rise 2.6s ease-out both}
+@keyframes rise{from{opacity:.9;transform:translate(-50%,0) scale(.8)}to{opacity:0;transform:translate(-50%,-120px) scale(1.8)}}
+.btn{font-family:var(--serif);font-size:18px;padding:10px 22px;border-radius:999px;border:1px solid rgba(255,220,200,.45);background:rgba(255,235,220,.1);color:var(--cream);cursor:pointer;transition:transform .15s ease}
+.btn:active{transform:scale(.96)}
+.wish-msg{min-height:30px;font-family:var(--hand);font-size:28px;color:var(--cream)}
+.finale{text-align:center}
+.finale h1{font-family:var(--hand);font-weight:700;font-size:clamp(46px,13vw,80px);line-height:1;color:var(--cream);text-shadow:0 4px 24px #0009}
+.finale p{margin-top:16px;font-style:italic;font-size:20px;color:#f5cfd6}
+#localHelper{
+  position:fixed;bottom:calc(var(--safe-bottom) + 18px);left:50%;transform:translateX(-50%);
+  width:min(92vw,400px);padding:14px 16px;border-radius:16px;
+  background:rgba(20,12,28,.95);border:1px solid rgba(231,185,106,.4);
+  color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:12.5px;line-height:1.45;text-align:center;z-index:96;display:none;
+}
+#localHelper.active{display:block}
+.helper-btn{
+  appearance:none;
+  border:1px solid rgba(231,185,106,.45);
+  background:rgba(231,185,106,.16);
+  color:var(--gold);
+  font-size:12px;
+  font-weight:600;
+  padding:7px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  margin-top:9px;
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.hidden-input{display:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="gate">
+  <div class="gate-sub">for you</div>
+  <div class="gate-title" id="gateTitle"></div>
+  <div class="env" id="env">
+    <div class="flap"></div>
+    <button class="seal" id="seal" type="button" aria-label="Open letter"></button>
+  </div>
+  <div class="gate-sub" id="gateHint"></div>
+</div>
+<main id="mainContent">
+  <section class="photo-block reveal" id="s-photo">
+    <div class="polaroid" id="polaroid">
+      <div class="tape"></div>
+      <div class="polaroid-media" id="polaroidMedia">
+        <canvas id="particleCanvas"></canvas>
+        <img id="photo" alt="">
+      </div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="tap-hint" id="tapHint"></div>
+    <div class="secret" id="secret"></div>
+  </section>
+  <section class="reveal" id="s-letter">
+    <div class="letter" id="letter">
+      <div class="letter-head" id="letterHead"></div>
+      <div id="letterBody"></div>
+      <div class="sign" id="sign"></div>
+    </div>
+  </section>
+  <section class="wish reveal" id="s-wish">
+    <h2 id="wishTitle"></h2>
+    <p class="sub" id="wishSub"></p>
+    <div class="cake-wrap" id="cakeWrap">
+      <svg class="cake" id="cake" viewBox="0 0 200 230" role="img" aria-label="Birthday cake with a candle">
+        <ellipse cx="100" cy="222" rx="92" ry="7" fill="#b9687a"/>
+        <rect x="28" y="130" width="144" height="88" rx="14" fill="#f6c3cb"/>
+        <path d="M28 130 Q42 108 56 130 Q70 108 84 130 Q98 108 112 130 Q126 108 140 130 Q154 108 172 130 L172 146 L28 146 Z" fill="#fff4ea"/>
+        <circle cx="62" cy="168" r="3" fill="#e7b96a"/>
+        <circle cx="90" cy="184" r="3" fill="#8c1f35"/>
+        <circle cx="122" cy="170" r="3" fill="#e7b96a"/>
+        <circle cx="146" cy="188" r="3" fill="#fff4ea"/>
+        <rect x="96" y="80" width="8" height="52" rx="3" fill="#e7b96a"/>
+        <g class="flame" id="flame">
+          <path d="M100 44 C90 58 92 70 100 76 C108 70 110 58 100 44 Z" fill="#ffd27a"/>
+          <path d="M100 58 C96 66 97 72 100 74 C103 72 104 66 100 58 Z" fill="#ff8a4c"/>
+        </g>
+      </svg>
+      <div id="smokeBox"></div>
+    </div>
+    <button class="btn" id="micBtn" type="button">blow with mic</button>
+    <div class="wish-msg" id="wishMsg"></div>
+  </section>
+  <section class="finale reveal" id="s-finale">
+    <h1 id="finaleTitle"></h1>
+    <p id="finaleSub"></p>
+  </section>
+</main>
+<div id="localHelper">
+  <div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Local Browser Preview</div>
+  <div>Your photo loads automatically on <b>github.io</b>. When opening via <code>file://</code> locally, select it below to preview the lotus morph:</div>
+  <button class="helper-btn" id="localPickBtn" type="button">Select photo.jpg (local preview)</button>
+</div>
+<input type="file" id="fileInput" class="hidden-input" accept="image/*">
+<script>
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const confettiColors = ["#f6c3cb", "#e7b96a", "#fff4ea", "#e8a0a8", "#ffd9a0"];
+  const PORTRAIT_RATIO = 0.8;
+
+  document.title = `Happy Birthday, ${CONFIG.name}`;
+  byId("gateTitle").textContent = CONFIG.gateTitle;
+  byId("seal").textContent = CONFIG.seal;
+  byId("gateHint").textContent = CONFIG.gateHint;
+  byId("cap").textContent = CONFIG.caption;
+  byId("tapHint").textContent = CONFIG.tapHint;
+  byId("secret").textContent = CONFIG.secret;
+  byId("letterHead").textContent = `Dear ${CONFIG.name},`;
+  byId("sign").textContent = CONFIG.sign;
+  byId("wishTitle").textContent = CONFIG.wishTitle;
+  byId("wishSub").textContent = CONFIG.wishSub;
+  byId("finaleTitle").textContent = `Happy Birthday, ${CONFIG.name}`;
+  byId("finaleSub").textContent = CONFIG.finaleSub;
+
+  const photoEl = byId("photo");
+  photoEl.style.objectPosition = `50% ${Math.round(CONFIG.photoFocusY * 100)}%`;
+  photoEl.style.transition = `opacity ${CONFIG.photoFadeMs}ms ease`;
+
+  const hasAudio = typeof CONFIG.audioPath === "string" && CONFIG.audioPath.trim().length > 0;
+  let audioEl = null;
+  let audioBtn = null;
+  let audioPlaying = false;
+
+  if (hasAudio) {
+    audioEl = document.createElement("audio");
+    audioEl.src = CONFIG.audioPath.trim();
+    audioEl.loop = true;
+    audioEl.preload = "auto";
+    audioEl.setAttribute("playsinline", "");
+
+    audioBtn = document.createElement("button");
+    audioBtn.type = "button";
+    audioBtn.className = "audio-pill";
+    audioBtn.setAttribute("aria-label", "Toggle music");
+
+    const setAudioUI = (playing) => {
+      audioPlaying = playing;
+      audioBtn.classList.toggle("playing", playing);
+      audioBtn.innerHTML = playing
+        ? `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>`;
+    };
+    setAudioUI(false);
+
+    audioBtn.addEventListener("click", () => {
+      try {
+        if (audioPlaying) {
+          audioEl.pause();
+          setAudioUI(false);
+        } else {
+          audioEl.play().then(() => setAudioUI(true)).catch(() => {});
+        }
+      } catch (e) {}
+    });
+
+    document.body.appendChild(audioBtn);
+    audioEl._setUI = setAudioUI;
+  }
+
+  const confettiCanvas = byId("fx");
+  const confettiCtx = confettiCanvas.getContext("2d");
+  let confettiParts = [];
+
+  function sizeConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+  sizeConfetti();
+  window.addEventListener("resize", sizeConfetti);
+
+  function burst(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      confettiParts.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -Math.random() * 9 - 3,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.25,
+        w: 6 + Math.random() * 6,
+        c: confettiColors[i % confettiColors.length],
+        life: 1,
+        drift: false
+      });
+    }
+  }
+
+  function drawConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    if (confettiParts.length < 64 && Math.random() < 0.045) {
+      confettiParts.push({
+        x: Math.random() * confettiCanvas.width,
+        y: -14,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: 0.8 + Math.random() * 1.1,
+        r: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.05,
+        w: 8,
+        c: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        life: 0.5,
+        drift: true
+      });
+    }
+    confettiParts = confettiParts.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 40);
+    for (const p of confettiParts) {
+      if (!p.drift) { p.vy += 0.26; p.vx *= 0.985; p.life -= 0.008; }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+      confettiCtx.save();
+      confettiCtx.globalAlpha = Math.max(0, p.life);
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate(p.r);
+      confettiCtx.fillStyle = p.c;
+      confettiCtx.beginPath();
+      confettiCtx.ellipse(0, 0, p.w / 2, p.w / 3.2, 0, 0, Math.PI * 2);
+      confettiCtx.fill();
+      confettiCtx.restore();
+    }
+    requestAnimationFrame(drawConfetti);
+  }
+  requestAnimationFrame(drawConfetti);
+
+  const canvas = byId("particleCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const polaroidMedia = byId("polaroidMedia");
+  const offscreen = document.createElement("canvas");
+  const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
+
+  canvas.style.transition = `opacity ${CONFIG.photoFadeMs}ms ease`;
+
+  const GRID_W = 88;
+  const GRID_H = 110;
+  const TOTAL_PARTICLES = GRID_W * GRID_H;
+
+  const PALETTE = [
+    "#2d1440", "#3c1c55", "#4c256b", "#5d2f81",
+    "#6e3a98", "#7842a8", "#8b52bc", "#9e64cf",
+    "#b076e0", "#b97fe8", "#c892f0", "#d6a5f4",
+    "#e6b8f7", "#f0ccfa", "#f8e0fd", "#fff2ff",
+    "#f4c5b8", "#fff0dc"
+  ];
+
+  const lx = new Float32Array(TOTAL_PARTICLES);
+  const ly = new Float32Array(TOTAL_PARTICLES);
+  const lz = new Float32Array(TOTAL_PARTICLES);
+  const lCol = new Uint8Array(TOTAL_PARTICLES);
+  const pCol = new Uint8Array(TOTAL_PARTICLES);
+  const pnx = new Float32Array(TOTAL_PARTICLES);
+  const pny = new Float32Array(TOTAL_PARTICLES);
+  const pLum = new Float32Array(TOTAL_PARTICLES);
+  const stagger = new Float32Array(TOTAL_PARTICLES);
+  const rndA = new Float32Array(TOTAL_PARTICLES);
+  const rndB = new Float32Array(TOTAL_PARTICLES);
+
+  const bucketsX = Array.from({ length: PALETTE.length }, () => []);
+  const bucketsY = Array.from({ length: PALETTE.length }, () => []);
+  const bucketsS = Array.from({ length: PALETTE.length }, () => []);
+
+  let stageW = 280;
+  let stageH = 350;
+  let dpr = 1;
+  let portraitReady = false;
+  let phase = "idle";
+  let phaseStart = performance.now();
+  let lotusRotY = 0;
+  let animId = null;
+  let lastFrame = performance.now();
+
+  const ripples = [];
+  let pointerDown = false;
+  let downX = 0;
+  let downY = 0;
+  let lastRippleTime = 0;
+
+  function buildLotusCoordinates() {
+    const coreCount = Math.floor(TOTAL_PARTICLES * 0.09);
+    const petalTotal = TOTAL_PARTICLES - coreCount;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+    for (let i = 0; i < coreCount; i++) {
+      const t = i / Math.max(1, coreCount - 1);
+      const r = Math.sqrt(t) * 0.24;
+      const theta = goldenAngle * i;
+      const domeY = Math.sqrt(Math.max(0, 1 - (r / 0.25) * (r / 0.25))) * 0.16 - 0.08;
+      const stamen = t > 0.62 ? Math.sin(theta * 18) * 0.04 + 0.06 : 0;
+
+      lx[i] = Math.cos(theta) * r;
+      ly[i] = domeY + stamen;
+      lz[i] = Math.sin(theta) * r;
+      lCol[i] = t > 0.55 ? 17 : 16;
+      stagger[i] = 0.72 + Math.random() * 0.28;
+      rndA[i] = (Math.random() - 0.5) * 2;
+      rndB[i] = Math.random();
+    }
+
+    const tiers = [
+      { petals: 6,  share: 0.17, len: 0.58, width: 0.27, tilt: 0.42, cup: 0.14, baseR: 0.14, baseY: -0.06, ph: 0.00 },
+      { petals: 8,  share: 0.23, len: 0.74, width: 0.31, tilt: 0.76, cup: 0.15, baseR: 0.17, baseY: -0.10, ph: 0.39 },
+      { petals: 10, share: 0.28, len: 0.88, width: 0.34, tilt: 1.08, cup: 0.13, baseR: 0.20, baseY: -0.15, ph: 0.18 },
+      { petals: 12, share: 0.32, len: 1.00, width: 0.36, tilt: 1.36, cup: 0.10, baseR: 0.22, baseY: -0.20, ph: 0.52 }
+    ];
+
+    let idx = coreCount;
+    for (let tIdx = 0; tIdx < tiers.length; tIdx++) {
+      const tier = tiers[tIdx];
+      const count = tIdx === tiers.length - 1
+        ? TOTAL_PARTICLES - idx
+        : Math.floor(petalTotal * tier.share);
+
+      for (let j = 0; j < count && idx < TOTAL_PARTICLES; j++, idx++) {
+        const pIdx = j % tier.petals;
+        const angle = (pIdx / tier.petals) * Math.PI * 2 + tier.ph;
+        const u = Math.pow(Math.random(), 0.78);
+        let v = (Math.random() - 0.5) * 2;
+        if (Math.random() < 0.28) v = (v >= 0 ? 1 : -1) * (0.72 + Math.random() * 0.28);
+
+        const wProf = Math.sin(Math.pow(u, 0.72) * Math.PI) * (1 - 0.22 * u);
+        const localW = v * wProf * tier.width;
+        const arch = Math.sin(u * Math.PI * 0.88) * 0.16;
+        const radial = tier.baseR + u * tier.len * Math.sin(tier.tilt) + arch * 0.25;
+        const height = tier.baseY + u * tier.len * Math.cos(tier.tilt)
+          + arch * Math.sin(tier.tilt)
+          - (v * v) * wProf * tier.cup;
+
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        lx[idx] = cosA * radial - sinA * localW;
+        ly[idx] = height;
+        lz[idx] = sinA * radial + cosA * localW;
+
+        const edgeRim = Math.pow(Math.abs(v), 2.3) * 0.45;
+        const tipGlow = Math.pow(u, 1.45) * 0.35;
+        const vein = Math.exp(-Math.pow(v * 5.5, 2)) * 0.20;
+        const glow = Math.min(1, 0.26 + tipGlow + edgeRim + vein);
+        lCol[idx] = Math.min(15, Math.max(2, Math.floor(glow * 15)));
+
+        const hNorm = Math.min(1, Math.max(0, (0.72 - height) * 0.75));
+        stagger[idx] = Math.min(1, Math.max(0, hNorm * 0.72 + Math.random() * 0.28));
+        rndA[idx] = (Math.random() - 0.5) * 2;
+        rndB[idx] = Math.random();
+      }
+    }
+  }
+
+  function samplePortraitFromImage(img) {
+    if (!img || !img.naturalWidth) return false;
+
+    offscreen.width = GRID_W;
+    offscreen.height = GRID_H;
+
+    const srcW = img.naturalWidth;
+    const srcH = img.naturalHeight;
+    const srcRatio = srcW / srcH;
+
+    let sx = 0, sy = 0, sw = srcW, sh = srcH;
+    if (srcRatio > PORTRAIT_RATIO) {
+      sw = srcH * PORTRAIT_RATIO;
+      sx = (srcW - sw) * 0.5;
+    } else {
+      sh = srcW / PORTRAIT_RATIO;
+      sy = Math.max(0, Math.min(srcH - sh, (srcH - sh) * CONFIG.photoFocusY));
+    }
+
+    offCtx.clearRect(0, 0, GRID_W, GRID_H);
+    offCtx.drawImage(img, sx, sy, sw, sh, 0, 0, GRID_W, GRID_H);
+
+    let data;
+    try {
+      data = offCtx.getImageData(0, 0, GRID_W, GRID_H).data;
+      byId("localHelper").classList.remove("active");
+    } catch (err) {
+      if (location.protocol === "file:") {
+        byId("localHelper").classList.add("active");
+      }
+      return false;
+    }
+
+    const rawLum = new Float32Array(TOTAL_PARTICLES);
+    const hist = new Uint32Array(256);
+
+    for (let i = 0; i < TOTAL_PARTICLES; i++) {
+      const k = i * 4;
+      const l = (0.299 * data[k] + 0.587 * data[k + 1] + 0.114 * data[k + 2]) / 255;
+      rawLum[i] = l;
+      hist[Math.min(255, Math.floor(l * 255))]++;
+    }
+
+    let acc = 0;
+    let pLow = 0.05;
+    let pHigh = 0.95;
+    const lowTarget = TOTAL_PARTICLES * 0.05;
+    const highTarget = TOTAL_PARTICLES * 0.95;
+    for (let b = 0; b < 256; b++) {
+      acc += hist[b];
+      if (acc >= lowTarget && pLow === 0.05) pLow = b / 255;
+      if (acc >= highTarget) { pHigh = b / 255; break; }
+    }
+    const range = Math.max(0.18, pHigh - pLow);
+
+    const normLum = new Float32Array(TOTAL_PARTICLES);
+    for (let i = 0; i < TOTAL_PARTICLES; i++) {
+      let l = Math.max(0, Math.min(1, (rawLum[i] - pLow) / range));
+      l = l * l * (3 - 2 * l) * 0.45 + l * 0.55;
+      normLum[i] = l;
+    }
+
+    const cellNX = 1 / GRID_W;
+    const cellNY = 1 / GRID_H;
+
+    for (let r = 0; r < GRID_H; r++) {
+      for (let c = 0; c < GRID_W; c++) {
+        const i = r * GRID_W + c;
+        let l = normLum[i];
+
+        if (c > 0 && c < GRID_W - 1 && r > 0 && r < GRID_H - 1) {
+          const blur = (
+            normLum[i - 1] + normLum[i + 1] +
+            normLum[i - GRID_W] + normLum[i + GRID_W] +
+            (normLum[i - GRID_W - 1] + normLum[i - GRID_W + 1] +
+             normLum[i + GRID_W - 1] + normLum[i + GRID_W + 1]) * 0.5
+          ) / 6;
+          l = Math.max(0, Math.min(1, l + (l - blur) * 1.15));
+        }
+
+        pnx[i] = (c + 0.5 + (Math.random() - 0.5) * 0.25) * cellNX;
+        pny[i] = (r + 0.5 + (Math.random() - 0.5) * 0.25) * cellNY;
+        pLum[i] = l;
+        pCol[i] = Math.min(15, Math.max(0, Math.floor(l * 15.99)));
+      }
+    }
+
+    portraitReady = true;
+    return true;
+  }
+
+  function resizeCanvas() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    stageW = Math.max(120, Math.round(rect.width));
+    stageH = Math.max(150, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.floor(stageW * dpr);
+    canvas.height = Math.floor(stageH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function startSequence() {
+    polaroidMedia.classList.remove("show-photo");
+    resizeCanvas();
+    phase = "lotus";
+    phaseStart = performance.now();
+    lastFrame = phaseStart;
+    if (!animId) {
+      animId = requestAnimationFrame(renderFrame);
+    }
+  }
+
+  photoEl.addEventListener("load", () => {
+    const ok = samplePortraitFromImage(photoEl);
+    if (ok && phase === "done") {
+      startSequence();
+    }
+  });
+  photoEl.addEventListener("error", () => {
+    if (location.protocol === "file:") {
+      byId("localHelper").classList.add("active");
+    }
+  });
+  photoEl.src = CONFIG.photo;
+  if (photoEl.complete && photoEl.naturalWidth > 0) {
+    samplePortraitFromImage(photoEl);
+  }
+
+  const fileInput = byId("fileInput");
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      photoEl.src = ev.target.result;
+      if (phase !== "idle") startSequence();
+    };
+    reader.readAsDataURL(file);
+  });
+  byId("localPickBtn").addEventListener("click", () => fileInput.click());
+
+  canvas.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+    pointerDown = true;
+    const rect = canvas.getBoundingClientRect();
+    if (ripples.length < 6) {
+      ripples.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, born: performance.now() });
+    }
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointerDown && e.pointerType !== "mouse") return;
+    const now = performance.now();
+    if (now - lastRippleTime < 120) return;
+    lastRippleTime = now;
+    const rect = canvas.getBoundingClientRect();
+    if (ripples.length < 6) {
+      ripples.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, born: now });
+    }
+  });
+  window.addEventListener("pointerup", () => { pointerDown = false; });
+  window.addEventListener("pointercancel", () => { pointerDown = false; });
+
+  function renderFrame(now) {
+    if (phase === "done") {
+      animId = null;
+      return;
+    }
+    animId = requestAnimationFrame(renderFrame);
+
+    const dt = Math.min(0.05, (now - lastFrame) * 0.001);
+    lastFrame = now;
+
+    let morphP = 0;
+    if (phase === "lotus") {
+      morphP = 0;
+      if (now - phaseStart >= CONFIG.lotusHoldMs && portraitReady) {
+        phase = "morph";
+        phaseStart = now;
+      }
+    } else if (phase === "morph") {
+      morphP = Math.min(1, (now - phaseStart) / Math.max(100, CONFIG.morphDurationMs));
+      if (morphP >= 1) {
+        phase = "portrait";
+        phaseStart = now;
+      }
+    } else if (phase === "portrait") {
+      morphP = 1;
+      if (now - phaseStart >= CONFIG.portraitHoldMs) {
+        phase = "fade";
+        phaseStart = now;
+        photoEl.style.transition = `opacity ${CONFIG.photoFadeMs}ms ease`;
+        canvas.style.transition = `opacity ${CONFIG.photoFadeMs}ms ease`;
+        polaroidMedia.classList.add("show-photo");
+      }
+    } else if (phase === "fade") {
+      morphP = 1;
+      if (now - phaseStart >= CONFIG.photoFadeMs + 100) {
+        phase = "done";
+        return;
+      }
+    }
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      if (now - ripples[i].born > 1000) ripples.splice(i, 1);
+    }
+
+    lotusRotY += dt * 0.65 * (1 - morphP * 0.9);
+
+    ctx.fillStyle = "#08050b";
+    ctx.fillRect(0, 0, stageW, stageH);
+
+    for (let b = 0; b < PALETTE.length; b++) {
+      bucketsX[b].length = 0;
+      bucketsY[b].length = 0;
+      bucketsS[b].length = 0;
+    }
+
+    const cx = stageW * 0.5;
+    const cy = stageH * 0.52;
+    const lotusScale = Math.min(stageW, stageH) * 0.44;
+    const cosY = Math.cos(lotusRotY);
+    const sinY = Math.sin(lotusRotY);
+    const tiltX = 0.52;
+    const cosT = Math.cos(tiltX);
+    const sinT = Math.sin(tiltX);
+    const elapsedSec = now * 0.001;
+    const baseCell = stageW / GRID_W;
+    const win = 0.44;
+    const hasRipples = ripples.length > 0 && morphP > 0.7;
+
+    for (let i = 0; i < TOTAL_PARTICLES; i++) {
+      const startT = stagger[i] * (1 - win);
+      let localP = (morphP - startT) / win;
+      if (localP < 0) localP = 0;
+      else if (localP > 1) localP = 1;
+      const eased = localP * localP * (3 - 2 * localP);
+
+      const lum = pLum[i];
+      if (eased > 0.9 && lum < 0.05) continue;
+
+      let sx, sy;
+      if (eased < 0.999) {
+        const x0 = lx[i];
+        const y0 = ly[i];
+        const z0 = lz[i];
+        const rx = x0 * cosY + z0 * sinY;
+        const rz = -x0 * sinY + z0 * cosY;
+        const ry = y0 * cosT - rz * sinT;
+        const rz2 = y0 * sinT + rz * cosT;
+        const persp = 2.8 / (2.8 - rz2);
+        const lpx = cx + rx * lotusScale * persp;
+        const lpy = cy - ry * lotusScale * persp;
+
+        const tpx = pnx[i] * stageW;
+        const tpy = pny[i] * stageH;
+
+        const erupt = Math.sin(localP * Math.PI);
+        const swirl = erupt * 34;
+        const ang = rndA[i] * 3.14 + elapsedSec * 2.2;
+        sx = lpx + (tpx - lpx) * eased + Math.cos(ang) * swirl * rndB[i];
+        sy = lpy + (tpy - lpy) * eased - erupt * (26 + rndB[i] * 32);
+      } else {
+        sx = pnx[i] * stageW;
+        sy = pny[i] * stageH + Math.sin(elapsedSec * 2.0 + rndA[i] * 6.0) * 0.45;
+      }
+
+      if (hasRipples) {
+        for (let k = 0; k < ripples.length; k++) {
+          const rp = ripples[k];
+          const age = (now - rp.born) * 0.001;
+          const rad = age * 170;
+          const dx = sx - rp.x;
+          const dy = sy - rp.y;
+          const d = Math.hypot(dx, dy);
+          const band = Math.abs(d - rad);
+          if (band < 28 && d > 1) {
+            const f = (1 - band / 28) * Math.max(0, 1 - age);
+            sx += (dx / d) * f * 5;
+            sy += (dy / d) * f * 5;
+          }
+        }
+      }
+
+      const bIdx = eased < 0.5 ? lCol[i] : pCol[i];
+      const sz = eased < 0.5
+        ? Math.max(1.2, baseCell * 0.55)
+        : Math.max(1.1, baseCell * (0.42 + lum * 0.62));
+
+      bucketsX[bIdx].push(sx);
+      bucketsY[bIdx].push(sy);
+      bucketsS[bIdx].push(sz);
+    }
+
+    for (let b = 0; b < PALETTE.length; b++) {
+      const xs = bucketsX[b];
+      const len = xs.length;
+      if (len === 0) continue;
+      const ys = bucketsY[b];
+      const ss = bucketsS[b];
+      ctx.fillStyle = PALETTE[b];
+      for (let k = 0; k < len; k++) {
+        const s = ss[k];
+        ctx.fillRect(xs[k] - s * 0.5, ys[k] - s * 0.5, s, s);
+      }
+    }
+  }
+
+  document.documentElement.classList.add("locked");
+
+  const gate = byId("gate");
+  const env = byId("env");
+
+  byId("seal").addEventListener("click", () => {
+    if (env.classList.contains("open")) return;
+    env.classList.add("open");
+
+    try {
+      burst(window.innerWidth / 2, window.innerHeight * 0.45, 80);
+    } catch (e) {}
+
+    try {
+      if (hasAudio && audioEl) {
+        audioEl.play().then(() => audioEl._setUI(true)).catch(() => {});
+      }
+    } catch (e) {}
+
+    setTimeout(() => {
+      gate.classList.add("gone");
+      document.documentElement.classList.remove("locked");
+      startReveals();
+      startSequence();
+    }, 950);
+  });
+
+  let letterStarted = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+      if (e.target.id === "s-letter" && !letterStarted) {
+        letterStarted = true;
+        writeLetter();
+      }
+    });
+  }, { threshold: 0.18 });
+
+  function startReveals() {
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  }
+
+  let skipType = false;
+  function typeInto(el, text) {
+    return new Promise((resolve) => {
+      let i = 0;
+      el.classList.add("caret");
+      const timer = setInterval(() => {
+        i += skipType ? text.length : 2;
+        el.textContent = text.slice(0, i);
+        if (i >= text.length) {
+          clearInterval(timer);
+          el.classList.remove("caret");
+          resolve();
+        }
+      }, 26);
+    });
+  }
+
+  async function writeLetter() {
+    const body = byId("letterBody");
+    for (const para of CONFIG.letter) {
+      const p = document.createElement("p");
+      body.appendChild(p);
+      await typeInto(p, para);
+    }
+    byId("sign").classList.add("show");
+  }
+  byId("letter").addEventListener("click", () => { skipType = true; });
+
+  let taps = 0;
+  byId("polaroid").addEventListener("click", (e) => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 14) return;
+    taps++;
+    burst(e.clientX, e.clientY, 10);
+    if (taps === 3) {
+      byId("secret").classList.add("show");
+      byId("tapHint").style.visibility = "hidden";
+      burst(window.innerWidth / 2, e.clientY - 70, 60);
+    }
+  });
+
+  let lit = true;
+  let micStream = null;
+  let micCtx = null;
+
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    if (micCtx) {
+      micCtx.close().catch(() => {});
+      micCtx = null;
+    }
+  }
+
+  function blowOut() {
+    if (!lit) return;
+    lit = false;
+    byId("flame").classList.add("out");
+    stopMic();
+
+    const box = byId("smokeBox");
+    for (let i = 0; i < 6; i++) {
+      const w = document.createElement("span");
+      w.className = "wisp";
+      w.style.left = `${42 + Math.random() * 16}%`;
+      w.style.animationDelay = `${i * 0.18}s`;
+      box.appendChild(w);
+    }
+
+    const r = byId("cakeWrap").getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.15, 120);
+    byId("wishMsg").textContent = CONFIG.wishDone;
+    byId("micBtn").style.display = "none";
+  }
+
+  byId("cake").addEventListener("click", blowOut);
+
+  byId("micBtn").addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      byId("micBtn").textContent = "tap the candle instead";
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const analyser = micCtx.createAnalyser();
+      analyser.fftSize = 256;
+      micCtx.createMediaStreamSource(micStream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let loud = 0;
+      byId("micBtn").textContent = "now blow gently…";
+
+      const check = () => {
+        if (!lit || !micCtx) return;
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 2; i < 40; i++) sum += data[i];
+        if (sum / 38 > 56) {
+          loud++;
+          if (loud > 5) { blowOut(); return; }
+        } else {
+          loud = Math.max(0, loud - 1);
+        }
+        requestAnimationFrame(check);
+      };
+      check();
+    } catch (err) {
+      stopMic();
+      byId("micBtn").textContent = "mic not allowed, tap the candle";
+    }
+  });
+
+  let resizeTimer = null;
+  let lastW = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (Math.abs(window.innerWidth - lastW) < 8) return;
+    lastW = window.innerWidth;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeCanvas, 120);
+  });
+
+  buildLotusCoordinates();
+  resizeCanvas();
+})();
+</script>
+</body>
+</html>
